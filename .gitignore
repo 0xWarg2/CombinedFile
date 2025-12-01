@@ -1,3 +1,5 @@
 venv
 *.xlsx
 *.zip
+venv-gui
+

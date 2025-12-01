@@ -415,7 +415,7 @@ def write_sheet_data(ws, merged_df: pd.DataFrame,
                     pass
 
 
-def process_zip_files(input_folder: Path, output_filename: str = "combined_data.xlsx"):
+def process_zip_files(input_folder: Path, output_filename: Union[str, Path] = "combined_data.xlsx"):
     """Xử lý tất cả file ZIP trong folder đầu vào."""
     # Kiểm tra folder tồn tại
     if not input_folder.exists() or not input_folder.is_dir():
@@ -506,8 +506,18 @@ def process_zip_files(input_folder: Path, output_filename: str = "combined_data.
         print(f"\nTìm thấy {len(groups_by_row3)} nhóm khác nhau (theo dòng 3)")
         print(f"Tổng số dòng đã đọc từ tất cả các file: {total_rows_read}")
         
-        # Xác định đường dẫn file đầu ra (ngang cấp với folder đầu vào)
-        output_path = input_folder.parent / output_filename
+        # Xác định đường dẫn file đầu ra:
+        # - Nếu output_filename là đường dẫn tuyệt đối: dùng trực tiếp
+        # - Ngược lại: lưu ngang cấp với folder đầu vào (hành vi cũ)
+        if isinstance(output_filename, Path):
+            output_candidate = output_filename
+        else:
+            output_candidate = Path(str(output_filename))
+
+        if output_candidate.is_absolute():
+            output_path = output_candidate
+        else:
+            output_path = input_folder.parent / output_candidate
         
         # Đảm bảo extension .xlsx
         if not output_path.suffix:
